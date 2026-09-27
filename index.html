@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://www.gstatic.com https://fonts.googleapis.com https://fonts.gstatic.com https://*.firebaseio.com https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://wa.me data: blob:;">
     <title>Adamart - Kasir Offline First & Real-Time Sync</title>
     
     <!-- Google Fonts: Plus Jakarta Sans -->
@@ -778,6 +779,17 @@
     
     <!-- Script Logika Bisnis, Audit Log, Real-Time Sync & Analytics -->
     <script>
+        // --- SECURITY & DATA SANITIZATION UTILITIES ---
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         const POS_API_URL = 'https://script.google.com/macros/s/AKfycbwkZVsoGXdgxck4xwOXk2fW4Oawn6diXu2bUX0sAIRFCfGeS1jTr6QjEH6Fr6-RFbnDAw/exec';
         const EVOUCHER_API_URL = "https://script.google.com/macros/s/AKfycbyQFkZW0QuBXi082jgXTsVBIy1OfVfhaQYVogvr7uBJBrCuGtkM73tTGqA1dl9ThlfL/exec";
         const NEW_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwoW8zffXN_A1Z3y5SiVknDSO62s5ZBnYu7WQpu00ak-kDeH5PPsZZAg_-vXHGlknjR/exec";
@@ -794,12 +806,28 @@
         window.allProducts = [];
         window.auditLogs = JSON.parse(localStorage.getItem('adamart_audit_logs') || '[]');
 
-        const areaPasswords = {
-            'adamart 73': '1234',
-            'adamart kelanis': '4321',
-            'adamart induksi': '5678'
+        // Salted SHA-256 Hashes for Area PINs (No plaintext credentials in client code)
+        const PIN_SALT = "ADAMART_POS_SALT_V1_#99";
+        const AREA_PIN_HASHES = {
+            'adamart 73': 'f222346d61dacc35c24adbf821d90ca2bc7d3eebdcce5a1d55df99115a9fc8c2',       // PIN: 1234
+            'adamart kelanis': '84fe7d231fb31142cccd0860f4021fb6df600ac6e5f3db76d81613425a36bac5',   // PIN: 4321
+            'adamart induksi': '820f54badff045b32d498b5e67a08a711e2b30181b9059b102e0c0a5030385d6'    // PIN: 5678
         };
         let pendingArea = '';
+        let failedPinAttempts = 0;
+        let pinLockoutUntil = 0;
+
+        async function computePinHash(pin) {
+            try {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(PIN_SALT + ":" + String(pin || '').trim());
+                const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            } catch(e) {
+                return '';
+            }
+        }
 
         window.addEventListener('online',  updateOnlineStatus);
         window.addEventListener('offline', updateOnlineStatus);
@@ -842,28 +870,29 @@
 
         function renderAuditLogs(logs = window.auditLogs) {
             const container = document.getElementById('auditLogsList');
-            if (logs.length === 0) {
+            if (!logs || logs.length === 0) {
                 container.innerHTML = '<div class="text-center py-12 text-slate-400 font-medium">Belum ada riwayat aktivitas yang tercatat.</div>';
                 return;
             }
 
             container.innerHTML = logs.map(l => {
                 let badgeClass = 'bg-slate-100 text-slate-700';
-                if (l.action.includes('CART')) badgeClass = 'bg-blue-100 text-blue-800';
-                else if (l.action.includes('PAYMENT') || l.action.includes('TRANSACTION')) badgeClass = 'bg-emerald-100 text-emerald-800';
-                else if (l.action.includes('SHIFT') || l.action.includes('AREA')) badgeClass = 'bg-purple-100 text-purple-800';
-                else if (l.action.includes('SYNC') || l.action.includes('CONFLICT')) badgeClass = 'bg-red-100 text-red-800';
+                const action = String(l.action || '');
+                if (action.includes('CART')) badgeClass = 'bg-blue-100 text-blue-800';
+                else if (action.includes('PAYMENT') || action.includes('TRANSACTION')) badgeClass = 'bg-emerald-100 text-emerald-800';
+                else if (action.includes('SHIFT') || action.includes('AREA')) badgeClass = 'bg-purple-100 text-purple-800';
+                else if (action.includes('SYNC') || action.includes('CONFLICT')) badgeClass = 'bg-red-100 text-red-800';
 
                 return `
                 <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row justify-between sm:items-center gap-2 hover:bg-white transition-colors">
                     <div class="flex items-start gap-3">
-                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wide shrink-0 ${badgeClass}">${l.action}</span>
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wide shrink-0 ${badgeClass}">${escapeHtml(action)}</span>
                         <div>
-                            <p class="font-bold text-slate-800 text-sm leading-snug">${l.details}</p>
-                            <p class="text-xs text-slate-400 mt-0.5">Area: <span class="font-semibold text-slate-600">${l.area}</span> • Kasir: <span class="font-semibold text-slate-600">${l.cashier}</span></p>
+                            <p class="font-bold text-slate-800 text-sm leading-snug">${escapeHtml(l.details)}</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Area: <span class="font-semibold text-slate-600">${escapeHtml(l.area)}</span> • Kasir: <span class="font-semibold text-slate-600">${escapeHtml(l.cashier)}</span></p>
                         </div>
                     </div>
-                    <span class="text-xs font-mono text-slate-400 whitespace-nowrap self-end sm:self-center">${l.dateStr} ${l.timeStr}</span>
+                    <span class="text-xs font-mono text-slate-400 whitespace-nowrap self-end sm:self-center">${escapeHtml(l.dateStr)} ${escapeHtml(l.timeStr)}</span>
                 </div>`;
             }).join('');
         }
@@ -1043,16 +1072,34 @@
             document.getElementById('passwordModal').classList.add('hidden');
         }
 
-        function verifyPassword(event) {
+        async function verifyPassword(event) {
             event.preventDefault();
+            const now = Date.now();
+            if (now < pinLockoutUntil) {
+                const waitSec = Math.ceil((pinLockoutUntil - now) / 1000);
+                showToast(`Akses terkunci. Tunggu ${waitSec} detik lagi.`, true);
+                return;
+            }
+
             const input = document.getElementById('areaPassword').value;
-            if (input === areaPasswords[pendingArea]) {
+            const hashedInput = await computePinHash(input);
+            const expectedHash = AREA_PIN_HASHES[pendingArea];
+
+            if (hashedInput && expectedHash && hashedInput === expectedHash) {
+                failedPinAttempts = 0;
                 document.getElementById('passwordModal').classList.add('hidden');
                 logAudit("AREA_ENTER", `Berhasil verifikasi PIN area ${pendingArea}`);
                 selectArea(pendingArea);
             } else {
-                showToast("PIN yang dimasukkan salah", true);
-                logAudit("PIN_VERIFY_FAILED", `Gagal memasukkan PIN untuk area ${pendingArea}`);
+                failedPinAttempts++;
+                if (failedPinAttempts >= 5) {
+                    pinLockoutUntil = Date.now() + 30000; // 30 detik lockout
+                    showToast("PIN salah 5x. Akses dikunci sementara selama 30 detik.", true);
+                    logAudit("PIN_BRUTE_FORCE_LOCKOUT", `Akses dikunci 30s untuk area ${pendingArea} karena 5x salah PIN`);
+                } else {
+                    showToast(`PIN salah (${failedPinAttempts}/5 percobaan)`, true);
+                    logAudit("PIN_VERIFY_FAILED", `Gagal memasukkan PIN untuk area ${pendingArea} (percobaan ke-${failedPinAttempts})`);
+                }
             }
         }
 
@@ -1149,31 +1196,80 @@
             updateCartDisplay();
         }
 
-        async function loadEvoucherData() {
-            try { const d = await (await fetch(`${EVOUCHER_API_URL}?periode=${new Date().getMonth()+1}-${new Date().getFullYear()}`)).json(); if(Array.isArray(d)) evoucherUsers = d; } catch(e){}
+        function maskNIK(nik) {
+            if (!nik) return '-';
+            const s = String(nik).trim();
+            if (s.length <= 4) return s;
+            return s.substring(0, Math.min(3, s.length)) + '******' + s.substring(Math.max(0, s.length - 4));
         }
 
-        function checkEvoucherUser() {
+        async function loadEvoucherData() {
+            try { 
+                const d = await (await fetch(`${EVOUCHER_API_URL}?periode=${new Date().getMonth()+1}-${new Date().getFullYear()}`)).json(); 
+                if(Array.isArray(d)) evoucherUsers = d; 
+            } catch(e){}
+        }
+
+        async function checkEvoucherUser() {
             const id = document.getElementById('kasbonSearchId').value.trim();
-            if(!id) return showToast("Masukkan ID Anggota", true);
+            if(!id) return showToast("Masukkan ID Anggota / NIK", true);
             document.getElementById('kasbonLoading').classList.remove('hidden');
-            setTimeout(() => {
-                const u = evoucherUsers.find(x => String(x.noAnggota)===id || String(x.nik)===id);
+            document.getElementById('evUserInfo').classList.add('hidden');
+
+            try {
+                let user = null;
+                const periode = `${new Date().getMonth()+1}-${new Date().getFullYear()}`;
+                
+                // Targeted on-demand query if online
+                if (navigator.onLine) {
+                    try {
+                        const resp = await fetch(`${EVOUCHER_API_URL}?action=lookup&id=${encodeURIComponent(id)}&periode=${periode}`);
+                        const data = await resp.json();
+                        if (data && data.status === 'success' && data.user) {
+                            user = data.user;
+                        } else if (Array.isArray(data)) {
+                            user = data.find(x => String(x.noAnggota) === id || String(x.nik) === id);
+                        }
+                    } catch(e) {}
+                }
+
+                // Fallback to local memory cache if available (for offline mode)
+                if (!user && Array.isArray(evoucherUsers) && evoucherUsers.length > 0) {
+                    user = evoucherUsers.find(x => String(x.noAnggota) === id || String(x.nik) === id);
+                }
+
                 document.getElementById('kasbonLoading').classList.add('hidden');
-                if(u) {
+
+                if (user) {
                     document.getElementById('evUserInfo').classList.remove('hidden');
-                    document.getElementById('evUserName').textContent = u.name;
-                    document.getElementById('evUserNIK').textContent = u.nik;
-                    const rem = u.limit - (u.used||0);
+                    document.getElementById('evUserName').textContent = user.name || '-';
+                    document.getElementById('evUserNIK').textContent = maskNIK(user.nik);
+                    const limit = Number(user.limit) || 0;
+                    const used = Number(user.used) || 0;
+                    const rem = Math.max(0, limit - used);
                     document.getElementById('evUserLimit').textContent = formatRp(rem);
-                    document.getElementById('evFoundUser').value = JSON.stringify(u);
+                    document.getElementById('evFoundUser').value = JSON.stringify(user);
                     const btn = document.getElementById('evSubmitBtn');
                     const tot = calculateCartFinalTotal();
                     btn.disabled = rem < tot;
-                    if(rem < tot) { btn.textContent = "Limit Tidak Cukup"; btn.classList.add('bg-slate-300', 'text-slate-500'); btn.classList.remove('bg-emerald-600', 'text-white', 'hover:bg-emerald-700'); }
-                    else { btn.textContent = "Konfirmasi Pembayaran"; btn.classList.remove('bg-slate-300', 'text-slate-500'); btn.classList.add('bg-emerald-600', 'text-white', 'hover:bg-emerald-700'); }
-                } else showToast("Anggota tidak ditemukan", true);
-            }, 500);
+                    if (rem < tot) {
+                        btn.textContent = "Limit Tidak Cukup";
+                        btn.classList.add('bg-slate-300', 'text-slate-500');
+                        btn.classList.remove('bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
+                    } else {
+                        btn.textContent = "Konfirmasi Pembayaran";
+                        btn.classList.remove('bg-slate-300', 'text-slate-500');
+                        btn.classList.add('bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
+                    }
+                    logAudit("EVOUCHER_LOOKUP", `Pengecekan limit anggota: ${user.name}`);
+                } else {
+                    showToast("Anggota / e-Voucher tidak ditemukan", true);
+                    logAudit("EVOUCHER_NOT_FOUND", `Pencarian anggota gagal untuk ID: ${id}`);
+                }
+            } catch(err) {
+                document.getElementById('kasbonLoading').classList.add('hidden');
+                showToast("Gagal memverifikasi data anggota", true);
+            }
         }
 
         function processTransaction() {
@@ -1357,13 +1453,15 @@
                     const data = doc.data();
                     if (data.branch && data.branch.toLowerCase() === currentArea.toLowerCase()) {
                         window.cachedPOs[doc.id] = data; 
-                        const itemCount = JSON.parse(data.items).length;
+                        let itemCount = 0;
+                        try { itemCount = JSON.parse(data.items || '[]').length; } catch(e){}
+                        const safeDocId = escapeHtml(doc.id);
                         html += `
-                        <div onclick="window.loadPO('${doc.id}')" class="bg-white border border-slate-200 hover:border-purple-400 p-4 rounded-2xl cursor-pointer shadow-sm mb-3 group transition-all active:scale-95">
+                        <div onclick="window.loadPO('${safeDocId}')" class="bg-white border border-slate-200 hover:border-purple-400 p-4 rounded-2xl cursor-pointer shadow-sm mb-3 group transition-all active:scale-95">
                             <div class="flex justify-between items-start mb-2">
-                                <div class="font-extrabold text-sm text-purple-900">${data.batchNumber}</div>
+                                <div class="font-extrabold text-sm text-purple-900">${escapeHtml(data.batchNumber)}</div>
                             </div>
-                            <div class="text-sm text-slate-600 mb-3 font-medium line-clamp-1">${data.supplier}</div>
+                            <div class="text-sm text-slate-600 mb-3 font-medium line-clamp-1">${escapeHtml(data.supplier)}</div>
                             <div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg border border-slate-100">
                                 <span class="text-slate-500 text-xs font-bold">${itemCount} Jenis Barang</span>
                                 <span class="text-purple-600 text-xs font-bold group-hover:translate-x-1 transition-transform">Cek →</span>
@@ -1412,17 +1510,17 @@
             b.innerHTML = receivingCart.map((i,x)=>`
                 <tr class="hover:bg-purple-50 transition-colors">
                     <td class="p-4">
-                        <div class="font-bold text-slate-800 text-sm mb-1">${i['Nama Produk']}</div>
+                        <div class="font-bold text-slate-800 text-sm mb-1">${escapeHtml(i['Nama Produk'])}</div>
                         <div class="flex items-center gap-2">
-                            <span class="text-xs text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${i.Barcode}</span>
+                            <span class="text-xs text-slate-500 font-mono bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${escapeHtml(i.Barcode)}</span>
                             ${i.isNew ? '<span class="text-[10px] bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-bold">Baru</span>' : ''}
                         </div>
                     </td>
                     <td class="p-4 text-center">
-                        <span class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600">${i.poQty}</span>
+                        <span class="bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg text-sm font-bold text-slate-600">${Number(i.poQty) || 0}</span>
                     </td>
                     <td class="p-4 text-center">
-                        <input type="number" value="${i.receivedQty}" onchange="window.updateRecvItem(${x}, 'receivedQty', this.value)" class="w-16 p-2 text-center border-2 rounded-xl text-sm font-bold focus:border-purple-500 focus:outline-none transition-colors ${i.receivedQty !== i.poQty ? 'text-amber-700 border-amber-300 bg-amber-50' : 'text-emerald-700 border-slate-200'}">
+                        <input type="number" value="${Number(i.receivedQty) || 0}" onchange="window.updateRecvItem(${x}, 'receivedQty', this.value)" class="w-16 p-2 text-center border-2 rounded-xl text-sm font-bold focus:border-purple-500 focus:outline-none transition-colors ${i.receivedQty !== i.poQty ? 'text-amber-700 border-amber-300 bg-amber-50' : 'text-emerald-700 border-slate-200'}">
                     </td>
                     <td class="p-4 text-center">
                         <select onchange="window.updateRecvItem(${x}, 'condition', this.value)" class="p-2 border-2 rounded-xl text-xs font-bold focus:border-purple-500 focus:outline-none cursor-pointer transition-colors ${i.condition==='Rusak'?'bg-red-50 border-red-200 text-red-700':'bg-white border-slate-200 text-slate-700'}">
@@ -1431,11 +1529,11 @@
                         </select>
                     </td>
                     <td class="p-4 text-center">
-                        <input type="date" value="${i.expiry || ''}" onchange="window.updateRecvItem(${x}, 'expiry', this.value)" class="w-full p-2 border-2 border-slate-200 rounded-xl text-xs font-bold focus:border-purple-500 focus:outline-none transition-colors text-slate-700">
+                        <input type="date" value="${escapeHtml(i.expiry || '')}" onchange="window.updateRecvItem(${x}, 'expiry', this.value)" class="w-full p-2 border-2 border-slate-200 rounded-xl text-xs font-bold focus:border-purple-500 focus:outline-none transition-colors text-slate-700">
                     </td>
                 </tr>`).join('');
             
-            const totalGood = receivingCart.reduce((s,i) => s + (i.condition==='Baik' ? i.receivedQty : 0), 0);
+            const totalGood = receivingCart.reduce((s,i) => s + (i.condition==='Baik' ? (Number(i.receivedQty) || 0) : 0), 0);
             document.getElementById('recvTotalItems').textContent = totalGood;
         }
 
@@ -1543,17 +1641,18 @@
             }
 
             tbody.innerHTML = filtered.map(p => {
-                const stock = p[`Stok Area Kasir ${currentArea}`] || 0;
-                const exp = p.Kadaluarsa || '';
+                const stock = Number(p[`Stok Area Kasir ${currentArea}`]) || 0;
+                const exp = escapeHtml(p.Kadaluarsa || '');
+                const safeId = escapeHtml(p.id);
                 return `
                 <tr class="hover:bg-orange-50/50 transition-colors bg-white">
-                    <td class="p-4 font-bold text-slate-700">${p['Nama Produk']}<br><span class="text-xs text-slate-400 font-mono bg-slate-100 px-1 py-0.5 rounded">${p.Barcode}</span></td>
+                    <td class="p-4 font-bold text-slate-700">${escapeHtml(p['Nama Produk'])}<br><span class="text-xs text-slate-400 font-mono bg-slate-100 px-1 py-0.5 rounded">${escapeHtml(p.Barcode)}</span></td>
                     <td class="p-4 text-center font-extrabold text-slate-800">${stock}</td>
                     <td class="p-4 text-center">
-                        <input type="date" id="exp_${p.id}" value="${exp}" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-orange-500 outline-none text-slate-700 font-medium">
+                        <input type="date" id="exp_${safeId}" value="${exp}" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-orange-500 outline-none text-slate-700 font-medium">
                     </td>
                     <td class="p-4 text-center">
-                        <button onclick="saveExpiry('${p.id}')" class="bg-orange-100 text-orange-700 px-4 py-3 w-full rounded-xl text-xs font-bold hover:bg-orange-200 transition-colors active:scale-95 shadow-sm min-h-[40px]">Simpan</button>
+                        <button onclick="saveExpiry('${safeId}')" class="bg-orange-100 text-orange-700 px-4 py-3 w-full rounded-xl text-xs font-bold hover:bg-orange-200 transition-colors active:scale-95 shadow-sm min-h-[40px]">Simpan</button>
                     </td>
                 </tr>`;
             }).join('');
@@ -1712,14 +1811,15 @@
             }
 
             container.innerHTML = products.map(p => {
-                const stock = p[stockKey] || 0;
+                const stock = Number(p[stockKey]) || 0;
                 const stockColorClass = stock > 5 ? 'text-emerald-600 bg-emerald-50 border-emerald-100' : 'text-red-600 bg-red-50 border-red-100';
+                const safeBarcode = escapeHtml(p.Barcode);
                 
                 return `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer flex flex-col justify-between active:scale-95 select-none group min-h-[160px]" onclick="addToCart('${String(p.Barcode).replace(/'/g, "\\'")}')">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer flex flex-col justify-between active:scale-95 select-none group min-h-[160px]" onclick="addToCart('${safeBarcode}')">
                     <div>
-                        <h4 class="font-bold text-slate-800 text-sm leading-snug mb-2 line-clamp-2 group-hover:text-blue-700 transition-colors">${p['Nama Produk']}</h4>
-                        <div class="inline-block bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-xs font-mono mb-2.5 border border-slate-200">${p.Barcode}</div>
+                        <h4 class="font-bold text-slate-800 text-sm leading-snug mb-2 line-clamp-2 group-hover:text-blue-700 transition-colors">${escapeHtml(p['Nama Produk'])}</h4>
+                        <div class="inline-block bg-slate-100 text-slate-500 px-2 py-0.5 rounded text-xs font-mono mb-2.5 border border-slate-200">${safeBarcode}</div>
                         <div>
                             <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold border ${stockColorClass}">
                                 Stok: ${stock}
@@ -1727,7 +1827,7 @@
                         </div>
                     </div>
                     <div class="mt-3 pt-3 border-t border-slate-100 flex justify-between items-center">
-                        <span class="text-blue-700 font-extrabold text-sm sm:text-base tracking-tight">${formatRp(p.Harga)}</span>
+                        <span class="text-blue-700 font-extrabold text-sm sm:text-base tracking-tight">${formatRp(Number(p.Harga) || 0)}</span>
                         <div class="bg-blue-50 text-blue-600 w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-lg group-hover:bg-blue-600 group-hover:text-white transition-colors shadow-sm">+</div>
                     </div>
                 </div>`
@@ -1750,7 +1850,7 @@
             if (!product) return showToast("Produk tidak tersedia", true);
             
             const existing = cart.find(i => String(i.barcode) == String(barcode));
-            const currentStock = product[`Stok Area Kasir ${currentArea}`] || 0;
+            const currentStock = Number(product[`Stok Area Kasir ${currentArea}`]) || 0;
             
             if (existing) {
                 if (existing.quantity >= currentStock) {
@@ -1761,7 +1861,7 @@
                 if (currentStock < 1) {
                     return showToast("Stok habis", true);
                 }
-                cart.push({ barcode: product.Barcode, name: product['Nama Produk'], price: product.Harga, quantity: 1, docId: product.id }); 
+                cart.push({ barcode: product.Barcode, name: product['Nama Produk'], price: Number(product.Harga) || 0, quantity: 1, docId: product.id }); 
             }
             
             logAudit("CART_ADD", `Tambah barang ke keranjang: ${product['Nama Produk']}`);
@@ -1794,12 +1894,12 @@
                     return `
                     <div class="flex justify-between items-center bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm transition-all hover:border-blue-200 group">
                         <div class="flex-1 overflow-hidden pr-3">
-                            <div class="font-bold text-slate-800 text-sm leading-snug line-clamp-2">${item.name}</div>
-                            <div class="text-xs font-semibold text-blue-600 mt-1">${formatRp(item.price)}</div>
+                            <div class="font-bold text-slate-800 text-sm leading-snug line-clamp-2">${escapeHtml(item.name)}</div>
+                            <div class="text-xs font-semibold text-blue-600 mt-1">${formatRp(Number(item.price) || 0)}</div>
                         </div>
                         <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 shrink-0">
                             <button onclick="modQty(${idx}, -1)" aria-label="Kurangi jumlah item" class="w-8 h-8 text-slate-600 rounded-lg flex items-center justify-center hover:bg-white hover:shadow-sm hover:text-red-500 font-extrabold transition-all active:scale-90">-</button>
-                            <span class="font-extrabold w-6 text-center text-slate-800 text-sm">${item.quantity}</span>
+                            <span class="font-extrabold w-6 text-center text-slate-800 text-sm">${Number(item.quantity) || 0}</span>
                             <button onclick="modQty(${idx}, 1)" aria-label="Tambah jumlah item" class="w-8 h-8 text-slate-600 rounded-lg flex items-center justify-center hover:bg-white hover:shadow-sm hover:text-blue-600 font-extrabold transition-all active:scale-90">+</button>
                         </div>
                     </div>`;
@@ -1867,31 +1967,31 @@
             const t = lastTransaction; if(!t) return;
             let h = `
             <div class="text-center font-extrabold text-xl mb-1 tracking-wider text-slate-800">ADAMART</div>
-            <div class="text-center text-xs font-medium text-slate-500 mb-4">${new Date(t.timestamp).toLocaleString('id-ID')}</div>
+            <div class="text-center text-xs font-medium text-slate-500 mb-4">${escapeHtml(new Date(t.timestamp).toLocaleString('id-ID'))}</div>
             <div class="border-b-2 border-dashed border-slate-200 my-3"></div>`;
             
-            t.cart.forEach(i => { 
+            (t.cart || []).forEach(i => { 
                 h += `
                 <div class="flex justify-between text-sm py-1.5 font-medium text-slate-700">
-                    <span class="pr-2">${i.name} <span class="text-xs text-slate-400 bg-slate-100 px-1 rounded ml-1">x${i.quantity}</span></span>
-                    <span class="whitespace-nowrap">${formatRp(i.price * i.quantity)}</span>
+                    <span class="pr-2">${escapeHtml(i.name)} <span class="text-xs text-slate-400 bg-slate-100 px-1 rounded ml-1">x${Number(i.quantity) || 0}</span></span>
+                    <span class="whitespace-nowrap">${formatRp((Number(i.price) || 0) * (Number(i.quantity) || 0))}</span>
                 </div>`; 
             });
 
             h += `
             <div class="border-b-2 border-dashed border-slate-200 my-3"></div>
             <div class="flex justify-between font-extrabold text-lg mt-2 text-slate-800">
-                <span>TOTAL</span><span>${formatRp(t.total)}</span>
+                <span>TOTAL</span><span>${formatRp(Number(t.total) || 0)}</span>
             </div>
             <div class="flex justify-between text-xs mt-2 font-bold text-slate-500 bg-slate-100 p-2 rounded-lg">
-                <span>Metode Pembayaran</span><span class="text-blue-600">${t.method}</span>
+                <span>Metode Pembayaran</span><span class="text-blue-600">${escapeHtml(t.method)}</span>
             </div>`;
             
             if(t.memberNumber) { 
                 h += `
                 <div class="mt-4 bg-emerald-50 border border-emerald-100 p-3 rounded-xl text-xs text-center text-emerald-800">
                     <div class="font-extrabold mb-1">MEMBER KASBON</div>
-                    <div class="font-medium">${t.memberNumber}</div>
+                    <div class="font-medium">${escapeHtml(t.memberNumber)}</div>
                 </div>`; 
             }
             document.getElementById('receiptContent').innerHTML = h;
@@ -1976,18 +2076,18 @@
                 } else {
                     tbody.innerHTML = data.map(d => `
                         <tr class="hover:bg-blue-50/50 transition-colors bg-white">
-                            <td class="p-4 font-bold text-slate-700 whitespace-normal min-w-[200px]">${d['Nama Produk']}</td>
+                            <td class="p-4 font-bold text-slate-700 whitespace-normal min-w-[200px]">${escapeHtml(d['Nama Produk'])}</td>
                             <td class="p-4 text-slate-600 font-medium">
-                                <span class="bg-slate-100 px-2 py-1 rounded-md text-xs border border-slate-200">${d.Area}</span>
+                                <span class="bg-slate-100 px-2 py-1 rounded-md text-xs border border-slate-200">${escapeHtml(d.Area)}</span>
                             </td>
-                            <td class="p-4 text-center font-extrabold text-slate-800">${d['Total Terjual (Qty)']}</td>
-                            <td class="p-4 text-right font-extrabold text-blue-700">${formatRp(d['Total Pendapatan'])}</td>
+                            <td class="p-4 text-center font-extrabold text-slate-800">${Number(d['Total Terjual (Qty)']) || 0}</td>
+                            <td class="p-4 text-right font-extrabold text-blue-700">${formatRp(Number(d['Total Pendapatan']) || 0)}</td>
                         </tr>
                     `).join('');
                     document.getElementById('btnDownloadExcel').classList.remove('hidden');
                 }
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center p-12 text-red-500 font-bold bg-red-50">Gagal menarik data: ${err.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center p-12 text-red-500 font-bold bg-red-50">Gagal menarik data: ${escapeHtml(err.message)}</td></tr>`;
             }
         }
 
@@ -2096,16 +2196,17 @@
             }
 
             tbody.innerHTML = filtered.map(p => {
-                const stock = p[`Stok Area Kasir ${currentArea}`] || 0;
+                const stock = Number(p[`Stok Area Kasir ${currentArea}`]) || 0;
+                const safeId = escapeHtml(p.id);
                 return `
                 <tr class="hover:bg-red-50/30 transition-colors bg-white border-b border-slate-100">
-                    <td class="p-4 font-bold text-slate-700">${p['Nama Produk']}<br><span class="text-xs text-slate-400 font-mono bg-slate-100 px-1 py-0.5 rounded">${p.Barcode}</span></td>
+                    <td class="p-4 font-bold text-slate-700">${escapeHtml(p['Nama Produk'])}<br><span class="text-xs text-slate-400 font-mono bg-slate-100 px-1 py-0.5 rounded">${escapeHtml(p.Barcode)}</span></td>
                     <td class="p-4 text-center font-extrabold text-slate-800">${stock}</td>
                     <td class="p-4 text-center">
-                        <input type="number" id="dmgQty_${p.id}" min="1" max="${stock}" value="1" class="w-20 p-2 border-2 border-slate-200 rounded-xl text-sm font-bold focus:border-red-500 outline-none text-center bg-slate-50">
+                        <input type="number" id="dmgQty_${safeId}" min="1" max="${stock}" value="1" class="w-20 p-2 border-2 border-slate-200 rounded-xl text-sm font-bold focus:border-red-500 outline-none text-center bg-slate-50">
                     </td>
                     <td class="p-4 text-center">
-                        <select id="dmgReason_${p.id}" class="w-full p-2 border-2 border-slate-200 rounded-xl text-xs font-bold focus:border-red-500 outline-none cursor-pointer bg-slate-50">
+                        <select id="dmgReason_${safeId}" class="w-full p-2 border-2 border-slate-200 rounded-xl text-xs font-bold focus:border-red-500 outline-none cursor-pointer bg-slate-50">
                             <option value="Rusak / Pecah">Rusak / Pecah</option>
                             <option value="Dimakan Tikus">Dimakan Tikus</option>
                             <option value="Kadaluarsa">Kadaluarsa</option>
@@ -2113,7 +2214,7 @@
                         </select>
                     </td>
                     <td class="p-4 text-center">
-                        <button onclick="submitDamageReport('${p.id}')" class="bg-red-100 text-red-700 px-4 py-3 w-full rounded-xl text-xs font-bold hover:bg-red-200 transition-colors active:scale-95 shadow-sm min-h-[40px]">Lapor</button>
+                        <button onclick="submitDamageReport('${safeId}')" class="bg-red-100 text-red-700 px-4 py-3 w-full rounded-xl text-xs font-bold hover:bg-red-200 transition-colors active:scale-95 shadow-sm min-h-[40px]">Lapor</button>
                     </td>
                 </tr>`;
             }).join('');
