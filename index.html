@@ -116,6 +116,59 @@
             outline: 2px solid #0284c7;
             outline-offset: 2px;
         }
+        /* Cetak struk thermal 58 mm melalui dialog printer browser */
+        @media print {
+            @page { size: 58mm auto; margin: 0; }
+            html, body {
+                width: 58mm !important;
+                min-width: 58mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            body * { visibility: hidden !important; }
+            #receiptModal, #receiptModal * { visibility: visible !important; }
+            #receiptModal {
+                display: block !important;
+                position: absolute !important;
+                inset: 0 !important;
+                width: 58mm !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            #receiptModal > div {
+                width: 58mm !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 3mm !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                text-align: left !important;
+            }
+            #receiptModal > div > div:first-child,
+            #receiptTitle,
+            #receiptModal > div > .flex { display: none !important; }
+            #receiptContent {
+                display: block !important;
+                max-height: none !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                background: #fff !important;
+                color: #000 !important;
+                font-family: "Courier New", monospace !important;
+                font-size: 10px !important;
+                line-height: 1.35 !important;
+            }
+            #receiptContent * {
+                color: #000 !important;
+                background: transparent !important;
+                border-color: #000 !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen text-slate-800 selection:bg-blue-200 antialiased">
@@ -689,6 +742,7 @@
             </div>
             
             <div class="flex gap-3">
+                <button onclick="printReceipt()" class="flex-1 py-4 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold shadow-lg shadow-blue-200 flex items-center justify-center gap-2 transition-all active:scale-95 min-h-[48px]">Cetak Struk</button>
                 <button onclick="closeReceiptModal()" class="flex-1 py-4 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 font-bold transition-colors active:scale-95 min-h-[48px]">Tutup</button>
                 <button onclick="sendToWhatsApp()" class="flex-1 py-4 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold shadow-lg shadow-emerald-200 flex items-center justify-center gap-2 transition-all active:scale-95 min-h-[48px]"><span>💬</span> Kirim WA</button>
             </div>
@@ -1697,6 +1751,16 @@
         function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
         function closeKasbonModal() { document.getElementById('kasbonModal').classList.add('hidden'); }
 
+        function printReceipt() {
+            if (!lastTransaction) {
+                showToast("Belum ada transaksi untuk dicetak", true);
+                return;
+            }
+
+            logAudit("RECEIPT_PRINT_REQUESTED", `Kasir mencetak struk: ${formatRp(lastTransaction.total)}`);
+            window.print();
+        }
+
         function forceRefreshData() {
             localStorage.removeItem(`adamart_products_${currentArea}`);
             loadProducts();
@@ -2297,6 +2361,7 @@
         window.finishShift = finishShift;
         window.closeKasbonModal = closeKasbonModal;
         window.closeReceiptModal = closeReceiptModal;
+        window.printReceipt = printReceipt;
         window.sendToWhatsApp = sendToWhatsApp;
         window.selectArea = selectArea;
         window.changeArea = changeArea;
