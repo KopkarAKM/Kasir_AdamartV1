@@ -1755,6 +1755,9 @@
         // --- AREA & REAL-TIME SYNC ---
         async function selectArea(area) {
             currentArea = area;
+            pinBuffer = '';
+            document.getElementById('areaStepPin').classList.add('hidden');
+            document.getElementById('areaStepSelect').classList.remove('hidden');
             document.getElementById('areaSelection').classList.add('hidden');
             document.getElementById('loadingScreen').classList.remove('hidden');
             updateOfflineBadge();
@@ -1775,7 +1778,7 @@
 
                     updateHeldOrderBadge();
                     initShift();
-                    focusScanner();
+                    if (activeShift) focusScanner();
                 }
             }, 100);
         }
@@ -3797,9 +3800,10 @@
 
         // --- GLOBAL KEYBOARD & BARCODE SCANNER LISTENER ---
         document.addEventListener('keydown', (e) => {
-            // 1. PIN Pad Keyboard Support on Login Screen
+            // 1. PIN Pad Keyboard Support (ONLY while login screen & PIN step are both visible)
+            const areaScreen = document.getElementById('areaSelection');
             const pinStep = document.getElementById('areaStepPin');
-            if (pinStep && !pinStep.classList.contains('hidden')) {
+            if (areaScreen && !areaScreen.classList.contains('hidden') && pinStep && !pinStep.classList.contains('hidden')) {
                 if (/^[0-9]$/.test(e.key)) {
                     e.preventDefault();
                     pinInputDigit(e.key);
