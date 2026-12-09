@@ -84,10 +84,10 @@
                             950: '#032920'
                         },
                         surface: {
-                            canvas: '#f4f6f5',
+                            canvas: '#eff4f1',
                             card: '#ffffff',
                             subtle: '#f8faf9',
-                            border: '#e2e8e6',
+                            border: '#dce6e1',
                             darkCanvas: '#0b1110',
                             darkCard: '#121b19',
                             darkSubtle: '#182421',
@@ -168,7 +168,297 @@
             animation: shakeX 0.32s ease-in-out;
         }
 
-        /* Thermal 58mm Printer Styles (Isolated print layout) */
+        /* ================= VISUAL POLISH, BACKGROUND & PREMIUM LAYER ================= */
+        :root { --ink:#0f2a22; --leaf:#0a7d55; --mint:#e6f6ee; }
+
+        /* Typography & selection polish */
+        body {
+            letter-spacing: -.005em;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            background:
+                url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%20fill%3D%22none%22%20stroke%3D%22%230a7d55%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cg%20transform%3D%22translate%2814%2016%29%22%3E%3Cpath%20d%3D%22M3%209h22l-2%2014H5z%22/%3E%3Cpath%20d%3D%22M9%209l4-7M19%209l-4-7%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28108%2020%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M10%202h6v5l3%205v14H7V12l3-5z%22/%3E%3Cpath%20d%3D%22M7%2017h12%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2860%2078%29%22%3E%3Cpath%20d%3D%22M3%204h5l3%2014h14l3-10H9%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28130%20100%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M2%2014L14%202h12v12L14%2026z%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%228%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2812%20118%29%22%3E%3Cpath%20d%3D%22M4%2010h20v14H4z%22/%3E%3Cpath%20d%3D%22M4%2010l4-6h12l4%206M14%2010v14%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2886%20142%29%20rotate%288%29%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M13%208v10M10%2011h6M10%2015h6%22/%3E%3C/g%3E%0A%3C/svg%3E") 0 0/180px 180px,
+                radial-gradient(900px 480px at 90% -8%, rgba(16,185,129,.20), transparent 62%),
+                radial-gradient(800px 520px at -5% 105%, rgba(5,150,105,.14), transparent 60%),
+                linear-gradient(160deg,#f2f8f4,#e6f0ea) !important;
+            background-attachment: fixed !important;
+        }
+        html.dark body {
+            background:
+                url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%20fill%3D%22none%22%20stroke%3D%22%236ee7b7%22%20stroke-opacity%3D%220.07%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cg%20transform%3D%22translate%2814%2016%29%22%3E%3Cpath%20d%3D%22M3%209h22l-2%2014H5z%22/%3E%3Cpath%20d%3D%22M9%209l4-7M19%209l-4-7%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28108%2020%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M10%202h6v5l3%205v14H7V12l3-5z%22/%3E%3Cpath%20d%3D%22M7%2017h12%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2860%2078%29%22%3E%3Cpath%20d%3D%22M3%204h5l3%2014h14l3-10H9%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28130%20100%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M2%2014L14%202h12v12L14%2026z%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%228%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2812%20118%29%22%3E%3Cpath%20d%3D%22M4%2010h20v14H4z%22/%3E%3Cpath%20d%3D%22M4%2010l4-6h12l4%206M14%2010v14%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2886%20142%29%20rotate%288%29%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M13%208v10M10%2011h6M10%2015h6%22/%3E%3C/g%3E%0A%3C/svg%3E") 0 0/180px 180px,
+                radial-gradient(900px 480px at 90% -8%, rgba(16,185,129,.16), transparent 62%),
+                radial-gradient(800px 520px at -5% 105%, rgba(5,150,105,.12), transparent 60%),
+                linear-gradient(160deg,#0d1513,#08100e) !important;
+            background-attachment: fixed !important;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 40%);
+        }
+        html.dark body::before { background: none; }
+        h1, h2, h3 { letter-spacing: -.02em; }
+        .num { font-feature-settings: "zero" 1; }
+        ::selection { background: #a7f3d0; color: #032920; }
+
+        #areaSelection, #cashierInterface { position: relative; z-index: 1; }
+        #cashierInterface, #cashierInterface > .flex-1 { background: transparent !important; }
+        #productGrid { background: transparent; }
+        #areaSelection { background: transparent !important; }
+        #areaSelection > div > div:last-child {
+            background:
+                url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%20fill%3D%22none%22%20stroke%3D%22%230a7d55%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cg%20transform%3D%22translate%2814%2016%29%22%3E%3Cpath%20d%3D%22M3%209h22l-2%2014H5z%22/%3E%3Cpath%20d%3D%22M9%209l4-7M19%209l-4-7%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28108%2020%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M10%202h6v5l3%205v14H7V12l3-5z%22/%3E%3Cpath%20d%3D%22M7%2017h12%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2860%2078%29%22%3E%3Cpath%20d%3D%22M3%204h5l3%2014h14l3-10H9%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28130%20100%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M2%2014L14%202h12v12L14%2026z%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%228%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2812%20118%29%22%3E%3Cpath%20d%3D%22M4%2010h20v14H4z%22/%3E%3Cpath%20d%3D%22M4%2010l4-6h12l4%206M14%2010v14%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2886%20142%29%20rotate%288%29%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M13%208v10M10%2011h6M10%2015h6%22/%3E%3C/g%3E%0A%3C/svg%3E") 0 0/180px 180px,
+                radial-gradient(500px 360px at 100% 0%, rgba(16,185,129,.16), transparent 65%),
+                linear-gradient(180deg,#fbfefc,#eef6f1) !important;
+        }
+        html.dark #areaSelection > div > div:last-child {
+            background:
+                url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%20fill%3D%22none%22%20stroke%3D%22%236ee7b7%22%20stroke-opacity%3D%220.07%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cg%20transform%3D%22translate%2814%2016%29%22%3E%3Cpath%20d%3D%22M3%209h22l-2%2014H5z%22/%3E%3Cpath%20d%3D%22M9%209l4-7M19%209l-4-7%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28108%2020%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M10%202h6v5l3%205v14H7V12l3-5z%22/%3E%3Cpath%20d%3D%22M7%2017h12%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2860%2078%29%22%3E%3Cpath%20d%3D%22M3%204h5l3%2014h14l3-10H9%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28130%20100%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M2%2014L14%202h12v12L14%2026z%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%228%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2812%20118%29%22%3E%3Cpath%20d%3D%22M4%2010h20v14H4z%22/%3E%3Cpath%20d%3D%22M4%2010l4-6h12l4%206M14%2010v14%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2886%20142%29%20rotate%288%29%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M13%208v10M10%2011h6M10%2015h6%22/%3E%3C/g%3E%0A%3C/svg%3E") 0 0/180px 180px,
+                linear-gradient(180deg,#121b19,#0d1513) !important;
+        }
+
+        /* Login left panel: dark emerald aurora, hairline frame & decorative receipt */
+        #areaSelection .terminal-grid {
+            position: relative;
+            overflow: hidden;
+            background-color: #021f18 !important;
+            background-image:
+                radial-gradient(700px 480px at 90% 0%, rgba(52,211,153,.38), transparent 62%),
+                radial-gradient(600px 500px at 10% 100%, rgba(16,185,129,.30), transparent 62%),
+                radial-gradient(380px 380px at 50% 45%, rgba(167,243,208,.08), transparent 70%),
+                linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px) !important;
+            background-size: auto, auto, auto, 48px 48px, 48px 48px !important;
+        }
+        #areaSelection .terminal-grid::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22180%22%20height%3D%22180%22%20viewBox%3D%220%200%20180%20180%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%220.07%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cg%20transform%3D%22translate%2814%2016%29%22%3E%3Cpath%20d%3D%22M3%209h22l-2%2014H5z%22/%3E%3Cpath%20d%3D%22M9%209l4-7M19%209l-4-7%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28108%2020%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M10%202h6v5l3%205v14H7V12l3-5z%22/%3E%3Cpath%20d%3D%22M7%2017h12%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2860%2078%29%22%3E%3Cpath%20d%3D%22M3%204h5l3%2014h14l3-10H9%22/%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28130%20100%29%20rotate%28-10%29%22%3E%3Cpath%20d%3D%22M2%2014L14%202h12v12L14%2026z%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%228%22%20r%3D%222%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2812%20118%29%22%3E%3Cpath%20d%3D%22M4%2010h20v14H4z%22/%3E%3Cpath%20d%3D%22M4%2010l4-6h12l4%206M14%2010v14%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%2886%20142%29%20rotate%288%29%22%3E%3Ccircle%20cx%3D%2213%22%20cy%3D%2213%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M13%208v10M10%2011h6M10%2015h6%22/%3E%3C/g%3E%0A%3C/svg%3E") 0 0/180px 180px;
+            mask-image: linear-gradient(160deg, transparent 30%, #000 100%);
+            -webkit-mask-image: linear-gradient(160deg, transparent 30%, #000 100%);
+        }
+        #areaSelection .terminal-grid::after {
+            content: "";
+            position: absolute;
+            inset: 18px;
+            border: 1px solid rgba(167,243,208,.14);
+            border-radius: 22px;
+            pointer-events: none;
+        }
+        #areaSelection .terminal-grid > * { position: relative; z-index: 1; }
+        #loginClock {
+            font-size: clamp(3rem, 6vw, 5.2rem) !important;
+            letter-spacing: -.04em;
+            line-height: 1;
+            font-weight: 600 !important;
+            background: linear-gradient(180deg, #fff 30%, #a7f3d0 130%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+        }
+        #areaSelection .terminal-grid .w-10.h-10 {
+            background: linear-gradient(135deg,#a7f3d0,#10b981) !important;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 10px 30px -6px rgba(16,185,129,.7);
+            border-radius: 12px;
+        }
+        .login-receipt {
+            position: relative;
+            margin-top: 2rem;
+            max-width: 330px;
+            padding: 16px 18px 26px;
+            background: #fbfdfc;
+            color: #0f2a22;
+            border-radius: 6px;
+            transform: rotate(-2deg);
+            box-shadow: 0 40px 70px -20px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.6) inset;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            -webkit-mask: radial-gradient(circle 6px at 6px 100%, #0000 98%, #000) -6px 100%/12px 100% repeat-x;
+                    mask: radial-gradient(circle 6px at 6px 100%, #0000 98%, #000) -6px 100%/12px 100% repeat-x;
+        }
+        .login-receipt .r { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+        .login-receipt .hd { text-align: center; font-weight: 700; letter-spacing: .2em; font-size: 12px; padding-bottom: 8px; border-bottom: 1px dashed #9db3aa; margin-bottom: 6px; }
+        .login-receipt .tt { border-top: 1px dashed #9db3aa; margin-top: 6px; padding-top: 8px; font-weight: 700; font-size: 13px; color: #0a7d55; }
+
+        /* Area selection buttons & PIN pad (Light + Dark mode safe) */
+        #areaStepSelect button {
+            border-radius: 18px !important;
+            background: #fff !important;
+            border-color: #dbe7e1 !important;
+            box-shadow: 0 1px 2px rgba(15,42,34,.05), 0 12px 28px -18px rgba(15,42,34,.35);
+            transition: all .15s ease;
+        }
+        #areaStepSelect button:hover {
+            border-color: #10b981 !important;
+            background: #f1fbf6 !important;
+            box-shadow: 0 0 0 4px rgba(16,185,129,.12), 0 18px 36px -18px rgba(5,120,85,.55);
+        }
+        #areaStepSelect button .w-11 {
+            background: linear-gradient(135deg,#ecfdf5,#d1fae5) !important;
+            border-color: #a7f3d0 !important;
+            border-radius: 14px;
+        }
+        html.dark #areaStepSelect button {
+            background: #16221f !important;
+            border-color: #243531 !important;
+            box-shadow: 0 10px 24px -16px rgba(0,0,0,.6);
+        }
+        html.dark #areaStepSelect button:hover {
+            background: #1a2c27 !important;
+            border-color: #10b981 !important;
+            box-shadow: 0 0 0 4px rgba(16,185,129,.14), 0 18px 36px -18px rgba(0,0,0,.65);
+        }
+        html.dark #areaStepSelect button .w-11 {
+            background: linear-gradient(135deg,#064e3b,#065f46) !important;
+            border-color: #059669 !important;
+        }
+
+        #pinDotsContainer { background: linear-gradient(180deg,#f6faf8,#eef5f1); }
+        html.dark #pinDotsContainer { background: linear-gradient(180deg,#14201d,#0f1816); }
+        #pinDotsContainer .pin-dot { width: 14px; height: 14px; }
+        #areaStepPin .grid button {
+            background: linear-gradient(180deg,#fff,#f4f9f6);
+            border-color: #dbe7e1;
+            box-shadow: 0 2px 0 #dfe8e4;
+            border-radius: 14px;
+        }
+        #areaStepPin .grid button:hover { background: #ecfdf5; border-color: #6ee7b7; }
+        #areaStepPin .grid button:active { box-shadow: none; }
+        html.dark #areaStepPin .grid button {
+            background: linear-gradient(180deg,#182522,#121c1a);
+            border-color: #243531;
+            box-shadow: 0 2px 0 #090e0d;
+        }
+        html.dark #areaStepPin .grid button:hover { background: #1d302b; border-color: #10b981; }
+
+        /* Left navigation rail */
+        #cashierInterface aside.bg-brand-950 {
+            background: linear-gradient(180deg,#06382b 0%,#032920 55%,#02201a 100%);
+            box-shadow: 4px 0 24px -12px rgba(0,0,0,.5);
+            border-right: 1px solid rgba(167,243,208,.12) !important;
+        }
+        #cashierInterface aside.bg-brand-950 nav button { border-radius: 14px; }
+        #cashierInterface aside.bg-brand-950 nav button:first-child {
+            background: linear-gradient(135deg,#10b981,#059669) !important;
+            border-color: transparent !important;
+            box-shadow: 0 8px 18px -6px rgba(16,185,129,.7);
+        }
+        #cashierInterface aside.bg-brand-950 nav button:first-child svg { color: #fff !important; }
+        #cashierInterface aside.bg-brand-950 nav button:not(:first-child):hover { background: rgba(167,243,208,.10) !important; }
+        #cashierInterface aside.bg-brand-950 > button:first-child > div {
+            background: linear-gradient(135deg,#6ee7b7,#10b981);
+            border-radius: 12px;
+            box-shadow: 0 4px 14px -2px rgba(16,185,129,.55);
+        }
+
+        /* Frosted top bar & search toolbar */
+        #cashierInterface header {
+            box-shadow: 0 1px 0 rgba(15,42,34,.04), 0 8px 20px -18px rgba(15,42,34,.4);
+        }
+        #cashierInterface header,
+        #cashierInterface .bg-white.border-b {
+            background: rgba(255,255,255,.82) !important;
+            backdrop-filter: saturate(1.4) blur(14px);
+            -webkit-backdrop-filter: saturate(1.4) blur(14px);
+        }
+        html.dark #cashierInterface header,
+        html.dark #cashierInterface .dark\:bg-surface-darkCard.border-b {
+            background: rgba(18,27,25,.82) !important;
+        }
+        #cashierInterface header h1 { letter-spacing: -.01em; }
+        #headerClock { font-weight: 600; }
+        #connectionStatus { border-radius: 999px !important; }
+        #connectionStatus.bg-brand-50 { box-shadow: 0 0 0 3px rgba(16,185,129,.10); }
+        #connectionStatus .bg-brand-500 { box-shadow: 0 0 8px #10b981; }
+        #connectionStatus.bg-red-50 { box-shadow: 0 0 0 3px rgba(239,68,68,.12); }
+        #connectionStatus .bg-red-500 { box-shadow: 0 0 8px #ef4444; }
+
+        #productSearch {
+            height: 48px !important;
+            border-radius: 14px !important;
+            font-weight: 500;
+            box-shadow: inset 0 1px 2px rgba(15,42,34,.05);
+        }
+        #productSearch:focus { box-shadow: 0 0 0 4px rgba(16,185,129,.16) !important; }
+        .catalog-filter-btn { border-radius: 999px !important; padding: 6px 14px !important; }
+        .catalog-filter-btn.bg-brand-700 {
+            background: linear-gradient(135deg,#0a7d55,#065f46) !important;
+            box-shadow: 0 6px 14px -6px rgba(5,95,70,.7);
+        }
+
+        /* Product cards & monogram badge (Light + Dark mode safe, no flicker) */
+        #productGrid button[data-barcode] {
+            border-radius: 16px !important;
+            border-color: #e3ece7;
+            background: linear-gradient(180deg,#fff,#fbfdfc);
+            box-shadow: 0 1px 2px rgba(15,42,34,.05), 0 6px 16px -12px rgba(15,42,34,.35);
+            transition: border-color .15s, box-shadow .15s, background .15s, transform .1s;
+            position: relative;
+            overflow: hidden;
+        }
+        #productGrid button[data-barcode]:hover {
+            border-color: #34d399;
+            background: #fbfffd;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.10), 0 18px 30px -16px rgba(5,120,85,.5);
+        }
+        #productGrid button[data-barcode]:active { background: #effaf4; }
+        html.dark #productGrid button[data-barcode] {
+            background: linear-gradient(180deg,#14201d,#111b19);
+            border-color: #243531;
+        }
+        html.dark #productGrid button[data-barcode]:hover {
+            background: #172723;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16,185,129,.14), 0 18px 30px -16px rgba(0,0,0,.6);
+        }
+        html.dark #productGrid button[data-barcode]:active { background: #1a2e29; }
+        .p-mono {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            flex: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: -.02em;
+            box-shadow: 0 0 0 1px rgba(0,0,0,.04) inset;
+        }
+        .p-price { font-size: 15px !important; letter-spacing: -.02em; }
+
+        /* Cart panel & Checkout CTA (Preserves disabled styling) */
+        #cartPanel {
+            background: linear-gradient(180deg,#fff,#f8fbf9) !important;
+            box-shadow: -10px 0 30px -20px rgba(15,42,34,.45);
+        }
+        html.dark #cartPanel { background: linear-gradient(180deg,#131d1b,#0f1816) !important; }
+        #cartPanel .num.font-bold { letter-spacing: -.02em; }
+        #cartPanel button#checkoutBtn:not(:disabled) {
+            background: linear-gradient(135deg,#0d9467 0%,#065f46 100%) !important;
+            box-shadow: 0 14px 28px -12px rgba(5,95,70,.85), 0 1px 0 rgba(255,255,255,.25) inset;
+            border-radius: 14px;
+            letter-spacing: .01em;
+        }
+        #cartPanel button#checkoutBtn:not(:disabled):hover { filter: brightness(1.08); }
+        #mobileCartBar { box-shadow: 0 -10px 30px -16px rgba(15,42,34,.5); }
+
+        /* Modals: deeper scrim & floating sheet */
+        [id$="Modal"] { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        [id$="Modal"] > div[class*="rounded"] {
+            border-radius: 20px;
+            box-shadow: 0 40px 90px -30px rgba(2,32,26,.6), 0 0 0 1px rgba(15,42,34,.06);
+        }
+        @media (max-width:640px) {
+            #areaSelection .terminal-grid::after { inset: 10px; }
+        }
+
+        /* Thermal 58mm Printer Styles (Isolated print layout — placed LAST to override polish) */
         #thermalReceipt { display: none; }
         @media print {
             @page { size: 58mm auto; margin: 0; }
@@ -178,8 +468,10 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #fff !important;
+                background-image: none !important;
                 color: #000 !important;
             }
+            body::before { display: none !important; }
             body * { visibility: hidden !important; }
             #receiptModal { display: none !important; }
             #thermalReceipt,
@@ -280,6 +572,13 @@
                 <div class="my-10 lg:my-0">
                     <div id="loginClock" class="num text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white">00:00:00</div>
                     <div id="loginDate" class="text-sm text-brand-200/80 font-medium mt-2">-</div>
+                    <div class="login-receipt hidden sm:block" aria-hidden="true">
+                        <div class="hd">ADAMART</div>
+                        <div class="r"><span>Teh Botol 450ml</span><span>2 x 5.000</span></div>
+                        <div class="r"><span>Roti Tawar</span><span>1 x 16.500</span></div>
+                        <div class="r"><span>Air Mineral 600ml</span><span>3 x 3.500</span></div>
+                        <div class="r tt"><span>TOTAL</span><span>Rp 37.000</span></div>
+                    </div>
 
                     <div class="mt-8 pt-8 border-t border-white/10 space-y-3">
                         <div class="flex items-center gap-3 text-xs text-brand-100/80">
@@ -1418,6 +1717,7 @@
             document.documentElement.classList.toggle('dark');
             savePreferences();
             syncPrefIcons();
+            if (currentArea) renderCatalog();
         }
 
         function toggleSound() {
@@ -1976,6 +2276,21 @@
             return list;
         }
 
+        function monoInitial(n) {
+            const t = String(n || '?').trim();
+            return (t[0] || '?').toUpperCase();
+        }
+
+        function monoStyle(n) {
+            let h = 0;
+            const t = String(n || '');
+            for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360;
+            const dark = document.documentElement.classList.contains('dark');
+            return dark
+                ? `background:hsl(${h} 35% 22%);color:hsl(${h} 70% 75%)`
+                : `background:hsl(${h} 60% 92%);color:hsl(${h} 55% 28%)`;
+        }
+
         function renderCatalog() {
             const container = document.getElementById('productGrid');
             if (!container) return;
@@ -2017,6 +2332,7 @@
 
                             return `
                             <div data-barcode="${safeBarcode}" data-name="${escapeHtml(p['Nama Produk'])}" onclick="${isOut ? 'notifyOutOfStock(this.dataset.name)' : 'addToCart(this.dataset.barcode)'}" class="px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors ${isOut ? 'opacity-50 cursor-not-allowed bg-surface-subtle/60 dark:bg-surface-darkSubtle/40' : 'cursor-pointer hover:bg-brand-50/40 dark:hover:bg-brand-950/25 active:bg-brand-50'} ${inCartQty > 0 ? 'bg-brand-50/30 dark:bg-brand-950/20' : ''}">
+                                <div class="p-mono" style="${monoStyle(p['Nama Produk'])}">${escapeHtml(monoInitial(p['Nama Produk']))}</div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center gap-2">
                                         <span class="font-semibold text-sm text-slate-900 dark:text-white truncate">${escapeHtml(p['Nama Produk'])}</span>
@@ -2028,7 +2344,7 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 shrink-0">
-                                    <span class="num font-bold text-sm text-slate-900 dark:text-white">${formatRp(p.Harga)}</span>
+                                    <span class="num p-price font-bold text-sm text-slate-900 dark:text-white">${formatRp(p.Harga)}</span>
                                     ${inCartQty > 0
                                         ? `<span class="num min-w-[26px] h-7 px-1.5 rounded-lg bg-brand-700 text-white text-xs font-bold flex items-center justify-center">${inCartQty}</span>`
                                         : `<span class="w-7 h-7 rounded-lg border border-surface-border dark:border-surface-darkBorder text-slate-500 flex items-center justify-center font-bold text-sm">+</span>`}
@@ -2071,11 +2387,16 @@
                                     </div>
                                     ${inCartQty > 0 ? `<span class="num min-w-[22px] h-5 px-1.5 rounded-md bg-brand-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">${inCartQty}</span>` : ''}
                                 </div>
-                                <h4 class="font-semibold text-[13px] text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">${escapeHtml(p['Nama Produk'])}</h4>
-                                <div class="num text-[10px] text-slate-400 mt-1 truncate">${safeBarcode}</div>
+                                <div class="flex items-start gap-2.5">
+                                    <div class="p-mono mt-0.5" style="${monoStyle(p['Nama Produk'])}">${escapeHtml(monoInitial(p['Nama Produk']))}</div>
+                                    <div class="min-w-0 flex-1">
+                                        <h4 class="font-semibold text-[13px] text-slate-900 dark:text-slate-100 leading-snug line-clamp-2 group-hover:text-brand-700 dark:group-hover:text-brand-400 transition-colors">${escapeHtml(p['Nama Produk'])}</h4>
+                                        <div class="num text-[10px] text-slate-400 mt-1 truncate">${safeBarcode}</div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="mt-2.5 pt-2 border-t border-surface-border dark:border-surface-darkBorder flex items-center justify-between">
-                                <span class="num font-bold text-sm text-brand-800 dark:text-brand-400">${formatRp(p.Harga)}</span>
+                                <span class="num p-price font-bold text-sm text-brand-800 dark:text-brand-400">${formatRp(p.Harga)}</span>
                                 ${!isOut ? `<span class="w-6 h-6 rounded-md bg-surface-subtle dark:bg-surface-darkSubtle group-hover:bg-brand-700 group-hover:text-white text-slate-500 flex items-center justify-center text-sm font-bold transition-colors">+</span>` : ''}
                             </div>
                         </button>`;
